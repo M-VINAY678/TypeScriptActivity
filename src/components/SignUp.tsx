@@ -2,6 +2,7 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useContext, useState } from "react";
 import { auth } from "./firebase";
 import { toast } from "react-toastify";
+import { FirebaseError } from "firebase/app";
 import { Link, replace, useNavigate } from "react-router-dom";
 import { userContext } from "../Providers";
 import axios from "axios";
@@ -10,7 +11,7 @@ import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 export default function SignUp() {
   //remove unused variables and imports across the application
-  const { uid, setUid } = useContext(userContext);
+  const { uid, setUid } = useContext(userContext)!;
   //add better namings for state and Loading
   const [state, setState] = useState({ password: "", email: "" });
   const [loading, setLoading] = useState(false);
@@ -48,8 +49,9 @@ export default function SignUp() {
       toast.success("Successfully Registered");
       navigate("/home/profile/", { replace: true });
       //What if user tries to access login/signup page after logged in
-    } catch (error) {
-      const friendlyMsg = getErrorMessage(error.code);
+    } catch (err) {
+      const e=err as FirebaseError
+      const friendlyMsg = getErrorMessage(e.code);
       toast.error(friendlyMsg);
     } finally {
       setLoading(false);
@@ -67,7 +69,7 @@ export default function SignUp() {
             margin="normal"
             type="email"
             id="email"
-            value={state.name}
+            value={state.email}
             name="email"
             onChange={(event) => {
               setState({ ...state, email: event.target.value });

@@ -8,7 +8,12 @@ import "./login.css";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 export default function Login() {
-  const { setUid } = useContext(userContext);
+  const context = useContext(userContext);
+  if (!context) {
+    throw new Error("userContext must be used within a UserProvider");
+  }
+  const { setUid } = context;
+  /*const { setUid } = useContext(userContext)!;*/
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -27,22 +32,30 @@ export default function Login() {
       navigate("/home/", { replace: true });
     } catch (err) {
       //do we need this?remove if not
-      toast(err.msg);
-      switch (err.code) {
-        case "auth/invalid-credential":
-          setError(
-            "Incorrect email or password. If you don't have an account, please sign up."
-          );
-          break;
-        case "auth/too-many-requests":
-          setError("Too many failed attempts. Try again later");
-          break;
-        case "auth/network-request-failed":
-          setError("Network error. Please check your connection");
-          break;
-        default:
-          setError("Something went wrong. Please try again");
-        //setError(err.msg);
+      if (
+        typeof err === "object" &&
+        err != null &&
+        "code" in err &&
+        "message" in err
+      ) {
+        const e = err as { code?: string; message?: string };
+        toast(e.message);
+        switch (e.code) {
+          case "auth/invalid-credential":
+            setError(
+              "Incorrect email or password. If you don't have an account, please sign up."
+            );
+            break;
+          case "auth/too-many-requests":
+            setError("Too many failed attempts. Try again later");
+            break;
+          case "auth/network-request-failed":
+            setError("Network error. Please check your connection");
+            break;
+          default:
+            setError("Something went wrong. Please try again");
+          //setError(err.msg);
+        }
       }
     } finally {
       setLoading(false);

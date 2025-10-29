@@ -8,23 +8,21 @@ import Button from "@mui/material/Button";
 import OutlinedInput from "@mui/material/OutlinedInput";
 import InputAdornment from "@mui/material/InputAdornment";
 export default function Profile() {
+  const context = useContext(userContext)!;
   const {
-    uid,
-    current,
-    setCurrent,
-    income,
-    setIncome,
-    sumExpenses,
-    setSumExpenses,
-  } = useContext(userContext);
-  //const [current, setCurrent] = useState(0);
+      uid,
+      current,
+      setCurrent,
+      income,
+      setIncome,
+      sumExpenses,
+      setSumExpenses,
+    } = context;
   const [name, setName] = useState("");
   const [phno, setPhno] = useState("");
-  //const [income, setIncome] = useState("");
-  const [savings, setSavings] = useState("");
-  const [investments, setInvestments] = useState("");
+  const [savings, setSavings] = useState(0);
+  const [investments, setInvestments] = useState(0);
   const [loading, setLoading] = useState(false);
-  //const [sumExpenses, setSumExpenses] = useState(0);
   const saveChanges = async (event) => {
     event.preventDefault();
     setLoading(true);
@@ -107,9 +105,12 @@ export default function Profile() {
     <>
       <div className="profile-form-container">
         <form className="profile-forms" onSubmit={saveChanges}>
-          
-          <div className="styleForMoney">Balance :  <span> ₹ {current}</span></div>
-          <div className="styleForMoney">Total Expenses : <span> ₹ {sumExpenses}</span></div>
+          <div className="styleForMoney">
+            Balance : <span> ₹ {current}</span>
+          </div>
+          <div className="styleForMoney">
+            Total Expenses : <span> ₹ {sumExpenses}</span>
+          </div>
           <div>
             <TextField
               label="Name"

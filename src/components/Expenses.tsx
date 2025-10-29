@@ -13,17 +13,12 @@ import useFetchData, { fetchExpenseData } from "./useFetchData";
 import "./expenseStyling.css";
 import { Box, Button, MenuItem, TextField } from "@mui/material";
 export default function Expenses() {
-  const [category, setCategory] = useState(null);
+  const [category, setCategory] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [filterData, setFilterData] = useState("");
-
-  //Improve readability in the UI
-  //modify this componenst such that
-  //get only neede user data initially
-  //on filters try getting the filtered data directly from the API if possible
   const { uid, current, setCurrent, sumExpenses, setSumExpenses } =
-    useContext(userContext);
+    useContext(userContext)!;
   const { data, isLoading, error } = useFetchData(
     "uid",
     { uid },
@@ -38,12 +33,13 @@ export default function Expenses() {
     );
   }
   if (error) {
+    if (error instanceof Error) {
     return (
       <>
-        <div>{error.msg}</div>
+        <div>{error.message}</div>
         <h2>Error....</h2>
       </>
-    );
+    );}
   }
   function filterExpensesByCategoryAndDate(event) {
     event.preventDefault();
@@ -91,7 +87,7 @@ export default function Expenses() {
       });
       setCurrent(numberCurrent);
       setSumExpenses(numberSumExpenses);
-      queryClient.invalidateQueries(["expenses", uid]); // Refresh data
+      queryClient.invalidateQueries({queryKey:["expenses", uid]}); // Refresh data
     }
   };
   const expenseToShow = Array.isArray(filterData)
@@ -170,55 +166,6 @@ export default function Expenses() {
                 </Button>
               </div>
             </form>
-            {/* <form onSubmit={filterExpensesByCategoryAndDate}>
-              <div>
-                <label htmlFor="category">Enter the Category</label>
-                <select
-                  id="category"
-                  onChange={(event) => {
-                    setCategory(event.target.value);
-                  }}
-                >
-                  <option value="">Sort By Category</option>
-                  <option value="investment">Investment</option>
-                  <option value="travelling">Travelling</option>
-                  <option value="food">Food</option>
-                  <option value="grocery">Grocery</option>
-                  <option value="shopping">Shopping</option>
-                  <option value="emi">Emi</option>
-                  <option value="entertainment">Entertainment</option>
-                  <option value="vacation">Vacation</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="startDate">Enter the Start Date</label>
-                <input
-                  type="date"
-                  id="startDate"
-                  placeholder="mm/dd/yyyy"
-                  value={startDate}
-                  onChange={(event) => {
-                    setStartDate(event.target.value);
-                  }}
-                />
-              </div>
-              <div>
-                <label htmlFor="endDate">Enter the End Date</label>
-                <input
-                  type="date"
-                  id="endDate"
-                  placeholder="mm/dd/yyyy"
-                  value={endDate}
-                  onChange={(event) => {
-                    setEndDate(event.target.value);
-                  }}
-                />
-              </div>
-              <div>
-                <button type="submit">SUBMIT</button>
-              </div>
-            </form> */}
           </div>
         </div>
         <div className="expense-right-container">

@@ -5,26 +5,35 @@ import { PieChart, BarChart } from "@mui/x-charts";
 import axios from "axios";
 import Loading from "./Loading";
 import "./dashBoradSytling.css";
+type ExpenseSums = {
+  investment: 0;
+  travelling: 0;
+  food: 0;
+  grocery: 0;
+  shopping: 0;
+  emi: 0;
+  entertainment: 0;
+  vacation: 0;
+  other: 0;
+};
 export default function Dashboard() {
   const categoryColors = {
-    investment: "#4e79a7",   // cool blue
-  travelling: "#f28e2b",   // orange
-  food: "#e15759",         // coral red
-  grocery: "#76b7b2",      // teal
-  shopping: "#59a14f",     // green
-  emi: "#edc949",          // golden yellow
-  entertainment: "#af7aa1",// purple
-  vacation: "#ff9da7",     // soft pink
-  other: "#9c755f", 
+    investment: "#4e79a7", // cool blue
+    travelling: "#f28e2b", // orange
+    food: "#e15759", // coral red
+    grocery: "#76b7b2", // teal
+    shopping: "#59a14f", // green
+    emi: "#edc949", // golden yellow
+    entertainment: "#af7aa1", // purple
+    vacation: "#ff9da7", // soft pink
+    other: "#9c755f",
   };
   console.log("rerendered");
-  const { uid, savings, investments, current } = useContext(userContext);
+  const { uid, savings, investments, current } = useContext(userContext)!;
   const fetchExpenseDataInCategoryWise = async () => {
-    //Why expenses of every user?
-    //get data of the required user
     const response = await axios.get("http://localhost:5000/expenses/");
     const ResponseData = response.data;
-    const sums = {
+    const sums: ExpenseSums = {
       investment: 0,
       travelling: 0,
       food: 0,
@@ -47,16 +56,26 @@ export default function Dashboard() {
     });
     return sums;
   };
-
-  // 2 things
-  // - What happens if the component rerenders for some reason? the api call should not happens
-  // - How do you store the data across renders?
   const { data, isLoading, error } = useQuery({
     queryKey: ["category", uid],
     queryFn: fetchExpenseDataInCategoryWise,
   });
-
-  console.log(data);
+  let chartData: ExpenseSums;
+  if (!data) {
+    chartData = {
+      investment: 0,
+      travelling: 0,
+      food: 0,
+      grocery: 0,
+      shopping: 0,
+      emi: 0,
+      entertainment: 0,
+      vacation: 0,
+      other: 0,
+    };
+  } else {
+    chartData = data;
+  }
   if (isLoading) {
     return (
       <>
@@ -78,19 +97,17 @@ export default function Dashboard() {
           <BarChart
             series={[
               {
-                data: Object.values(data),
-                // color: Object.keys(data).map((key) => categoryColors[key]),
-                // colorMap: {
-                //  colors: Object.keys(data).map((key) => categoryColors[key]),
-                // },
+                data: Object.values(chartData),
               },
             ]}
             xAxis={[
               {
-                data: Object.keys(data),
+                data: Object.keys(chartData),
                 colorMap: {
                   type: "ordinal",
-                  colors: Object.keys(data).map((key) => categoryColors[key]), // map to your color mapping
+                  colors: Object.keys(chartData).map(
+                    (key) => categoryColors[key]
+                  ), // map to your color mapping
                 },
               },
             ]}
@@ -103,7 +120,7 @@ export default function Dashboard() {
           <BarChart
             series={[
               {
-                data: [data.investment, current],
+                data: [chartData.investment, current],
               },
               {
                 data: [investments, savings],
@@ -119,7 +136,7 @@ export default function Dashboard() {
           <PieChart
             series={[
               {
-                data: Object.entries(data).map(([key, value], idx) => ({
+                data: Object.entries(chartData).map(([key, value], idx) => ({
                   id: idx,
                   value: value,
                   label: key,

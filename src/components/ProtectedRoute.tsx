@@ -1,12 +1,12 @@
 import { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "./firebase";
 import { userContext } from "../Providers";
 import Loading from "./Loading";
 export default function ProtectedRoute({children}) {
-    const [user, setUser] = useState(null);     
-    const {setUid} = useContext(userContext);
+    const [user, setUser] = useState<null | User>(null);     
+    const {setUid} = useContext(userContext)!;
     const [loading, setLoading] = useState(true); 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -16,7 +16,7 @@ export default function ProtectedRoute({children}) {
             }
             else
             {
-                setUid(null); 
+                setUid(""); 
             }
             setLoading(false);     
         });

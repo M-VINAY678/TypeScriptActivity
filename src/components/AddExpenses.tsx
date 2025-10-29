@@ -14,24 +14,13 @@ import {
 } from "@mui/material";
 export default function AddExpenses() {
   const { uid, current, setCurrent, sumExpenses, setSumExpenses, income } =
-    useContext(userContext);
-  const [expenseAmount, setExpenseAmount] = useState("");
+    useContext(userContext)!;
+  const [expenseAmount, setExpenseAmount] = useState(0);
   const [category, setCategory] = useState("");
   const [note, setNote] = useState("");
   const [title, setTitle] = useState("");
   const [customCategory, setCustomCategory] = useState("");
   const [loading, setLoading] = useState(false);
-  // useEffect(() => {
-  //     if (!uid)
-  //         return;
-  //     const updatingCurrentAndSumExpenses = async () => {
-  //         await axios.patch(`http://localhost:5000/users/${uid}`, {
-  //             "sumExpenses": Number(sumExpenses),
-  //             "current": Number(current)
-  //         })
-  //     }
-  //     updatingCurrentAndSumExpenses();
-  // }, [sumExpenses, current]);
 
   const addExpenses = async (event) => {
     event.preventDefault();
@@ -68,7 +57,7 @@ export default function AddExpenses() {
 
       toast.success("Expense Added");
       // Do we need to reset them?
-      setExpenseAmount("");
+      setExpenseAmount(0);
       setCategory("");
       setCustomCategory("");
       setTitle("");
@@ -137,7 +126,7 @@ export default function AddExpenses() {
               type="number"
               id="expenseAmount"
               name="expenseAmount"
-              value={expenseAmount}
+              value={expenseAmount==0?"":expenseAmount}
               required
               onChange={(event) => {
                 setExpenseAmount(Number(event.target.value));
