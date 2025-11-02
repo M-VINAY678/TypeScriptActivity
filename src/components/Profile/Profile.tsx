@@ -1,37 +1,46 @@
 import axios from "axios";
-import { useContext, useEffect, useState } from "react";
-import { userContext } from "../Providers";
+import { FormEvent, useContext, useEffect, useState } from "react";
+import { userContext } from "../../Providers";
 import { toast } from "react-toastify";
 import "./profile.css";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
-import OutlinedInput from "@mui/material/OutlinedInput";
 import InputAdornment from "@mui/material/InputAdornment";
+interface iProfileInfo {
+  id: string;
+  name: string;
+  phno: string;
+  income: number;
+  savings: number;
+  investments: number;
+  sumExpenses: number;
+  current: number;
+}
 export default function Profile() {
   const context = useContext(userContext)!;
   const {
-      uid,
-      current,
-      setCurrent,
-      income,
-      setIncome,
-      sumExpenses,
-      setSumExpenses,
-    } = context;
-  const [name, setName] = useState("");
-  const [phno, setPhno] = useState("");
-  const [savings, setSavings] = useState(0);
-  const [investments, setInvestments] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const saveChanges = async (event) => {
+    uid,
+    current,
+    setCurrent,
+    income,
+    setIncome,
+    sumExpenses,
+    setSumExpenses,
+  } = context;
+  const [name, setName] = useState<string>("");
+  const [phno, setPhno] = useState<string>("");
+  const [savings, setSavings] = useState<number>(0);
+  const [investments, setInvestments] = useState<number>(0);
+  const [loading, setLoading] = useState<boolean>(false);
+  const saveChanges = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
     try {
-      const numberIncome = Number(income);
-      const numberSavings = Number(savings);
-      const numberInvestements = Number(investments);
-      const numberSumExpenses = Number(sumExpenses);
-      const numberCurrent = numberIncome - numberSumExpenses;
+      const numberIncome: number = Number(income);
+      const numberSavings: number = Number(savings);
+      const numberInvestements: number = Number(investments);
+      const numberSumExpenses: number = Number(sumExpenses);
+      const numberCurrent: number = numberIncome - numberSumExpenses;
       if (!name.trim()) {
         toast.error("Name is required");
         return;
@@ -66,15 +75,20 @@ export default function Profile() {
         );
         return;
       }
-      await axios.patch(`http://localhost:5000/users/${uid}`, {
+      const ProfileInfo: iProfileInfo = {
+        id: uid,
         name: name,
         phno: phno,
         income: numberIncome,
         savings: numberSavings,
         investments: numberInvestements,
         sumExpenses: numberSumExpenses,
-        current: Number(numberCurrent),
-      });
+        current: numberCurrent,
+      };
+      await axios.patch<void>(
+        `http://localhost:5000/users/${uid}`,
+        ProfileInfo
+      );
       setIncome(numberIncome);
       setSavings(numberSavings);
       setInvestments(numberInvestements);
@@ -90,14 +104,14 @@ export default function Profile() {
   useEffect(() => {
     const fetchData = async () => {
       const response = await axios.get(`http://localhost:5000/users/${uid}`);
-      const userData = response.data;
+      const userData: iProfileInfo = response.data;
       setName(userData.name || "");
       setPhno(userData.phno || "");
-      setIncome(Number(userData.income) || 0);
-      setSavings(Number(userData.savings) || 0);
-      setInvestments(Number(userData.investments) || 0);
-      setSumExpenses(Number(userData.sumExpenses) || 0);
-      setCurrent(Number(userData.current) || 0);
+      setIncome(userData.income || 0);
+      setSavings(userData.savings || 0);
+      setInvestments(userData.investments || 0);
+      setSumExpenses(userData.sumExpenses || 0);
+      setCurrent(userData.current || 0);
     };
     fetchData();
   }, [uid]);

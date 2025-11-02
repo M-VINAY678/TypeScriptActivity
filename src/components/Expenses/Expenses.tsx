@@ -1,30 +1,28 @@
 import axios from "axios";
-import { useContext, useState } from "react";
-import { userContext } from "../Providers";
-import { QueryClient, useQuery } from "@tanstack/react-query";
-import { queryClient } from "../index";
+import { FormEvent, ReactElement, useContext, useState } from "react";
+import { userContext } from "../../Providers";
+import { queryClient } from "../../index";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import Typography from "@mui/material/Typography";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import Loading from "./Loading";
-import useFetchData, { fetchExpenseData } from "./useFetchData";
+import Loading from "../Loading";
+import useFetchData, { fetchExpenseData } from "../useFetchData";
 import "./expenseStyling.css";
-import { Box, Button, MenuItem, TextField } from "@mui/material";
-export default function Expenses() {
-  const [category, setCategory] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [filterData, setFilterData] = useState("");
+import { Button, MenuItem, TextField } from "@mui/material";
+import { iExpenseData } from "../useFetchData";
+
+export default function Expenses(): ReactElement {
+  const [category, setCategory] = useState<string>("");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
+  const [filterData, setFilterData] = useState<iExpenseData[] | undefined>();
+
   const { uid, current, setCurrent, sumExpenses, setSumExpenses } =
     useContext(userContext)!;
-  const { data, isLoading, error } = useFetchData(
-    "uid",
-    { uid },
-    fetchExpenseData,
-    uid
-  );
+
+  const { data, isLoading, error } = useFetchData("uid", uid, uid);
   if (isLoading) {
     return (
       <>
@@ -34,17 +32,21 @@ export default function Expenses() {
   }
   if (error) {
     if (error instanceof Error) {
-    return (
-      <>
-        <div>{error.message}</div>
-        <h2>Error....</h2>
-      </>
-    );}
+      return (
+        <>
+          <div>{error.message}</div>
+          <h2>Error....</h2>
+        </>
+      );
+    }
   }
-  function filterExpensesByCategoryAndDate(event) {
+  let filter = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    let dataSortByCategory = data;
-    let dataSortByCategoryAndCategory;
+    let dataSortByCategory: iExpenseData[] | undefined = data;
+    let dataSortByCategoryAndCategory: iExpenseData[] | undefined;
+    if (!data) {
+      return;
+    }
     if (category) {
       dataSortByCategory = data.filter((expense) => {
         return expense.category === category;
@@ -53,28 +55,34 @@ export default function Expenses() {
     if (startDate && endDate) {
       const start = new Date(startDate);
       const end = new Date(endDate);
-      dataSortByCategoryAndCategory = dataSortByCategory.filter((expense) => {
-        const expenseDate = new Date(expense.date);
-        return expenseDate >= start && expenseDate <= end;
-      });
+      if (dataSortByCategory) {
+        dataSortByCategoryAndCategory = dataSortByCategory.filter((expense) => {
+          const expenseDate = new Date(expense.date);
+          return expenseDate >= start && expenseDate <= end;
+        });
+      }
     } else if (startDate) {
       const start = new Date(startDate);
       //start.setHours(0, 0, 0, 0);
-      dataSortByCategoryAndCategory = dataSortByCategory.filter((expense) => {
-        const expenseDate = new Date(expense.date);
-        return expenseDate >= start;
-      });
+      if (dataSortByCategory) {
+        dataSortByCategoryAndCategory = dataSortByCategory.filter((expense) => {
+          const expenseDate = new Date(expense.date);
+          return expenseDate >= start;
+        });
+      }
     } else if (endDate) {
       const end = new Date(endDate);
-      dataSortByCategoryAndCategory = dataSortByCategory.filter((expense) => {
-        const expenseDate = new Date(expense.date);
-        return expenseDate <= end;
-      });
+      if (dataSortByCategory) {
+        dataSortByCategoryAndCategory = dataSortByCategory.filter((expense) => {
+          const expenseDate = new Date(expense.date);
+          return expenseDate <= end;
+        });
+      }
     } else {
       dataSortByCategoryAndCategory = dataSortByCategory;
     }
     setFilterData(dataSortByCategoryAndCategory);
-  }
+  };
 
   const deleteExpense = async (expenseId, amount) => {
     if (expenseId) {
@@ -87,10 +95,10 @@ export default function Expenses() {
       });
       setCurrent(numberCurrent);
       setSumExpenses(numberSumExpenses);
-      queryClient.invalidateQueries({queryKey:["expenses", uid]}); // Refresh data
+      queryClient.invalidateQueries({ queryKey: ["expenses", uid] }); // Refresh data
     }
   };
-  const expenseToShow = Array.isArray(filterData)
+  const expenseToShow: iExpenseData[] = Array.isArray(filterData)
     ? filterData
     : Array.isArray(data)
     ? data
@@ -100,10 +108,7 @@ export default function Expenses() {
       <div className="expense-container">
         <div className="expense-left-container">
           <div className="expense-form-container">
-            <form
-              className="expense-forms"
-              onSubmit={filterExpensesByCategoryAndDate}
-            >
+            <form className="expense-forms" onSubmit={filter}>
               <div className="styleForMoney">
                 Balance : <span> ₹ {current}</span>
               </div>

@@ -24,8 +24,8 @@ const firebaseConfig = {
   messagingSenderId: "463612813042",
   appId: "1:463612813042:web:d139f92c7132e07bac7a6b",
   measurementId: "G-P442X3YNRH",
-}
+};
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-export const auth=getAuth();
+export const auth = getAuth();
 export default app;

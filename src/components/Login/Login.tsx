@@ -1,33 +1,35 @@
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { useContext, useState } from "react";
+import { signInWithEmailAndPassword, UserCredential } from "firebase/auth";
+import { FormEvent, ReactElement, useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { auth } from "./firebase";
+import { auth } from "../firebase";
 import { toast } from "react-toastify";
-import { userContext } from "../Providers";
+import { userContext } from "../../Providers";
 import "./login.css";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
-export default function Login() {
+export default function Login(): ReactElement {
   const context = useContext(userContext);
   if (!context) {
     throw new Error("userContext must be used within a UserProvider");
   }
   const { setUid } = context;
-  /*const { setUid } = useContext(userContext)!;*/
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
-  const [mail, setMail] = useState("");
-  const [password, setPassword] = useState("");
+  const [mail, setMail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
   //handleLogin
-  const login = async (event) => {
+  const login = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
     try {
-      const userData = await signInWithEmailAndPassword(auth, mail, password);
+      const userData: UserCredential = await signInWithEmailAndPassword(
+        auth,
+        mail,
+        password
+      );
       setUid(userData.user.uid);
       //remove debug logs
-      //console.log(userData.user.uid +"  "+userData.user.email);;
       toast.success("Logged In");
       navigate("/home/", { replace: true });
     } catch (err) {
@@ -54,7 +56,6 @@ export default function Login() {
             break;
           default:
             setError("Something went wrong. Please try again");
-          //setError(err.msg);
         }
       }
     } finally {

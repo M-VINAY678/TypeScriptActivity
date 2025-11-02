@@ -1,13 +1,13 @@
 import "./App.css";
-import AddExpenses from "./components/AddExpenses";
-import Dashboard from "./components/Dashboard";
-import Expenses from "./components/Expenses";
+import AddExpenses from "./components/AddExpenses/AddExpenses";
+import Dashboard from "./components/Dashboard/Dashboard";
+import Expenses from "./components/Expenses/Expenses";
 import Home from "./components/Home";
-import Login from "./components/Login";
+import Login from "./components/Login/Login";
 import NotFound from "./components/NotFound";
-import Profile from "./components/Profile";
+import Profile from "./components/Profile/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
-import SignUp from "./components/SignUp";
+import SignUp from "./components/SignUp/SignUp";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 //Make the folder structure clean and readable

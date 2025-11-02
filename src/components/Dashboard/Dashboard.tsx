@@ -1,39 +1,44 @@
-import { useContext, useState } from "react";
-import { userContext } from "../Providers";
+import { ReactElement, useContext } from "react";
+import { userContext } from "../../Providers";
 import { useQuery } from "@tanstack/react-query";
 import { PieChart, BarChart } from "@mui/x-charts";
 import axios from "axios";
-import Loading from "./Loading";
+import Loading from "../Loading";
 import "./dashBoradSytling.css";
-type ExpenseSums = {
-  investment: 0;
-  travelling: 0;
-  food: 0;
-  grocery: 0;
-  shopping: 0;
-  emi: 0;
-  entertainment: 0;
-  vacation: 0;
-  other: 0;
+type Categories<T> = {
+  investment: T;
+  travelling: T;
+  food: T;
+  grocery: T;
+  shopping: T;
+  emi: T;
+  entertainment: T;
+  vacation: T;
+  other: T;
 };
-export default function Dashboard() {
-  const categoryColors = {
-    investment: "#4e79a7", // cool blue
-    travelling: "#f28e2b", // orange
-    food: "#e15759", // coral red
-    grocery: "#76b7b2", // teal
-    shopping: "#59a14f", // green
-    emi: "#edc949", // golden yellow
-    entertainment: "#af7aa1", // purple
-    vacation: "#ff9da7", // soft pink
-    other: "#9c755f",
-  };
+const categoryColors: Categories<string> = {
+  investment: "#4e79a7", // cool blue
+  travelling: "#f28e2b", // orange
+  food: "#e15759", // coral red
+  grocery: "#76b7b2", // teal
+  shopping: "#59a14f", // green
+  emi: "#edc949", // golden yellow
+  entertainment: "#af7aa1", // purple
+  vacation: "#ff9da7", // soft pink
+  other: "#9c755f",
+};
+export default function Dashboard(): ReactElement {
   console.log("rerendered");
   const { uid, savings, investments, current } = useContext(userContext)!;
-  const fetchExpenseDataInCategoryWise = async () => {
-    const response = await axios.get("http://localhost:5000/expenses/");
+
+  const fetchExpenseDataInCategoryWise = async (): Promise<
+    Categories<number>
+  > => {
+    const response = await axios.get(
+      `http://localhost:5000/expenses?uid=${uid}`
+    );
     const ResponseData = response.data;
-    const sums: ExpenseSums = {
+    const sums: Categories<number> = {
       investment: 0,
       travelling: 0,
       food: 0,
@@ -44,8 +49,8 @@ export default function Dashboard() {
       vacation: 0,
       other: 0,
     };
-    const filteredData = ResponseData.filter((data) => data.uid === uid);
-    filteredData.forEach((item) => {
+    //const filteredData= ResponseData.filter((data) => data.uid === uid);
+    ResponseData.forEach((item) => {
       const category = item.category;
       const amount = Number(item.amount);
       if (sums.hasOwnProperty(category)) {
@@ -60,7 +65,7 @@ export default function Dashboard() {
     queryKey: ["category", uid],
     queryFn: fetchExpenseDataInCategoryWise,
   });
-  let chartData: ExpenseSums;
+  let chartData: Categories<number>;
   if (!data) {
     chartData = {
       investment: 0,

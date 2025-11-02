@@ -16,14 +16,13 @@ interface userContextType {
   setSavings: React.Dispatch<React.SetStateAction<number>>;
 }
 export const userContext = createContext<userContextType | null>(null);
-
 export default function Providers({ children }: { children: ReactNode }) {
-  const [uid, setUid] = useState("");
-  const [current, setCurrent] = useState(0);
-  const [income, setIncome] = useState(0);
-  const [sumExpenses, setSumExpenses] = useState(0);
-  const [investments, setInvestments] = useState(0);
-  const [savings, setSavings] = useState(0);
+  const [uid, setUid] = useState<string>("");
+  const [current, setCurrent] = useState<number>(0);
+  const [income, setIncome] = useState<number>(0);
+  const [sumExpenses, setSumExpenses] = useState<number>(0);
+  const [investments, setInvestments] = useState<number>(0);
+  const [savings, setSavings] = useState<number>(0);
   useEffect(() => {
     const fetchUser = async () => {
       if (!uid) return;

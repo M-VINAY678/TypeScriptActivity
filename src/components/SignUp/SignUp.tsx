@@ -1,22 +1,25 @@
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, UserCredential } from "firebase/auth";
 import { useContext, useState } from "react";
-import { auth } from "./firebase";
+import { auth } from "../firebase";
 import { toast } from "react-toastify";
 import { FirebaseError } from "firebase/app";
-import { Link, replace, useNavigate } from "react-router-dom";
-import { userContext } from "../Providers";
+import { Link, useNavigate } from "react-router-dom";
+import { userContext } from "../../Providers";
 import axios from "axios";
 import "./signUp.css";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 export default function SignUp() {
   //remove unused variables and imports across the application
-  const { uid, setUid } = useContext(userContext)!;
+  const { setUid } = useContext(userContext)!;
   //add better namings for state and Loading
-  const [state, setState] = useState({ password: "", email: "" });
-  const [loading, setLoading] = useState(false);
+  const [state, setState] = useState<{ password: string; email: string }>({
+    password: "",
+    email: "",
+  });
+  const [loading, setLoading] = useState<boolean>(false);
   const navigate = useNavigate();
-  const getErrorMessage = (code) => {
+  const getErrorMessage = (code: string): string => {
     switch (code) {
       case "auth/email-already-in-use":
         return "This email is already registered. Please log in instead.";
@@ -36,7 +39,7 @@ export default function SignUp() {
     if (loading) return;
     setLoading(true);
     try {
-      const userData = await createUserWithEmailAndPassword(
+      const userData: UserCredential = await createUserWithEmailAndPassword(
         auth,
         state.email,
         state.password
@@ -45,13 +48,13 @@ export default function SignUp() {
       const id = userData.user.uid;
       setUid(id);
       //use atleast one useMutation
-      await axios.post("http://localhost:5000/users", { id: id });
+      await axios.post<void>("http://localhost:5000/users", { id: id });
       toast.success("Successfully Registered");
       navigate("/home/profile/", { replace: true });
       //What if user tries to access login/signup page after logged in
     } catch (err) {
-      const e=err as FirebaseError
-      const friendlyMsg = getErrorMessage(e.code);
+      const e: FirebaseError = err as FirebaseError;
+      const friendlyMsg: string = getErrorMessage(e.code);
       toast.error(friendlyMsg);
     } finally {
       setLoading(false);

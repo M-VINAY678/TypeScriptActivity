@@ -7,8 +7,8 @@
       "income": 100000,
       "savings": 10000,
       "investments": 30000,
-      "sumExpenses": 88266,
-      "current": 11734
+      "sumExpenses": 88366,
+      "current": 11634
     },
     {
       "id": "tuIqu6KhRGeT6aIHOWJ901wM1293",
@@ -326,6 +326,16 @@
       "date": "10/29/2025",
       "time": "5:56:45 PM",
       "title": "",
+      "note": ""
+    },
+    {
+      "id": "834a",
+      "uid": "S8zqToMVY1Ysbkjl5hBre4ouSWk2",
+      "amount": 100,
+      "category": "food",
+      "date": "10/31/2025",
+      "time": "4:50:10 PM",
+      "title": "lp,kl",
       "note": ""
     }
   ]

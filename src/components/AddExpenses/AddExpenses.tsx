@@ -1,28 +1,50 @@
 import axios from "axios";
-import { useContext, useEffect, useState } from "react";
-import { userContext } from "../Providers";
+import { ReactElement, useContext, useState } from "react";
+import { userContext } from "../../Providers";
 import { toast } from "react-toastify";
 import "./addExpenses.css";
-import {
-  Box,
-  Button,
-  MenuItem,
-  Select,
-  TextField,
-  InputLabel,
-  FormControl,
-} from "@mui/material";
-export default function AddExpenses() {
-  const { uid, current, setCurrent, sumExpenses, setSumExpenses, income } =
+import { Button, MenuItem, TextField } from "@mui/material";
+interface iCategoryType {
+  value: string;
+  label: string;
+}
+interface iExpenseData {
+  uid: string;
+  amount: number;
+  category: string;
+  date: string;
+  time: String;
+  title: string;
+  note: string;
+}
+const categories: iCategoryType[] = [
+  { value: "investment", label: "Investment" },
+  { value: "travelling", label: "Travelling" },
+  { value: "food", label: "Food" },
+  { value: "grocery", label: "Grocery" },
+  { value: "shopping", label: "Shopping" },
+  { value: "emi", label: "Emi" },
+  { value: "entertainment", label: "Entertainment" },
+  { value: "vacation", label: "Vacation" },
+  { value: "other", label: "Other" },
+];
+export default function AddExpenses(): ReactElement {
+  const { uid, current, setCurrent, sumExpenses, setSumExpenses } =
     useContext(userContext)!;
-  const [expenseAmount, setExpenseAmount] = useState(0);
-  const [category, setCategory] = useState("");
-  const [note, setNote] = useState("");
-  const [title, setTitle] = useState("");
-  const [customCategory, setCustomCategory] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [expenseAmount, setExpenseAmount] = useState<number>(0);
+  const [category, setCategory] = useState<string>("");
+  const [note, setNote] = useState<string>("");
+  const [title, setTitle] = useState<string>("");
+  const [customCategory, setCustomCategory] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const addExpenses = async (event) => {
+  if (!uid) {
+    return <>Error....</>;
+  }
+
+  const addExpenses = async (
+    event: React.FormEvent<HTMLFormElement>
+  ): Promise<void> => {
     event.preventDefault();
     if (loading) return;
     setLoading(true);
@@ -34,9 +56,8 @@ export default function AddExpenses() {
       }
       const newSumExpenses = sumExpenses + Number(expenseAmount);
       const newCurrent = current - Number(expenseAmount);
-
       const now = new Date();
-      const expenseData = {
+      const expenseData: iExpenseData = {
         uid: uid,
         amount: Number(expenseAmount),
         category: category === "other" ? customCategory : category,
@@ -45,18 +66,18 @@ export default function AddExpenses() {
         title: title,
         note: note,
       };
-      //in our use case I feel having expenses under users is easier
-      await axios.post("http://localhost:5000/expenses", expenseData);
-      await axios.patch(`http://localhost:5000/users/${uid}`, {
+      await axios.post<void>("http://localhost:5000/expenses", expenseData);
+      await axios.patch<void>(`http://localhost:5000/users/${uid}`, {
         sumExpenses: newSumExpenses,
         current: newCurrent,
-        //better naming here
       });
       setSumExpenses(newSumExpenses);
       setCurrent(newCurrent);
 
       toast.success("Expense Added");
       // Do we need to reset them?
+      //Here we need to reset them, because user can clearly seen they have added their expenses,
+      //by resetting,the data entered in the form would be cleared automatically.
       setExpenseAmount(0);
       setCategory("");
       setCustomCategory("");
@@ -69,17 +90,6 @@ export default function AddExpenses() {
       setLoading(false);
     }
   };
-  const categories = [
-    { value: "investment", label: "Investment" },
-    { value: "travelling", label: "Travelling" },
-    { value: "food", label: "Food" },
-    { value: "grocery", label: "Grocery" },
-    { value: "shopping", label: "Shopping" },
-    { value: "emi", label: "Emi" },
-    { value: "entertainment", label: "Entertainment" },
-    { value: "vacation", label: "Vacation" },
-    { value: "other", label: "Other" },
-  ];
   return (
     <>
       <div className="addExpenses-form-container">
@@ -110,6 +120,7 @@ export default function AddExpenses() {
               <TextField
                 id="customCategory"
                 // label="Enter your Category"
+                label="Enter the Custom Category"
                 value={customCategory}
                 onChange={(event) => setCustomCategory(event.target.value)}
                 fullWidth
@@ -126,7 +137,7 @@ export default function AddExpenses() {
               type="number"
               id="expenseAmount"
               name="expenseAmount"
-              value={expenseAmount==0?"":expenseAmount}
+              value={expenseAmount === 0 ? "" : expenseAmount}
               required
               onChange={(event) => {
                 setExpenseAmount(Number(event.target.value));
@@ -175,83 +186,6 @@ export default function AddExpenses() {
               ADD EXPENSE
             </Button>
           </div>
-          {/*<div>
-            <label htmlFor="category">Enter the Category</label>
-            <select
-              id="category"
-              value={category}
-              onChange={(event) => {
-                setCategory(event.target.value);
-              }}
-            >
-              
-              <option value="">Choose the Category</option>
-              <option value="investment">Investment</option>
-              <option value="travelling">Travelling</option>
-              <option value="food">Food</option>
-              <option value="grocery">Grocery</option>
-              <option value="shopping">Shopping</option>
-              <option value="emi">Emi</option>
-              <option value="entertainment">Entertainment</option>
-              <option value="vacation">Vacation</option>
-              <option value="other">Other</option>
-            </select>
-            {category === "other" && (
-              <div>
-                <input
-                  type="text"
-                  id="customCategory"
-                  value={customCategory}
-                  placeholder="Enter your Category"
-                  onChange={(event) => {
-                    setCustomCategory(event.target.value);
-                  }}
-                />
-              </div>
-            )}
-            <div>
-              <label htmlFor="expenseAmount">Enter the Amount</label>
-              <input
-                type="number"
-                id="expenseAmount"
-                name="expenseAmount"
-                value={expenseAmount}
-                required
-                onChange={(event) => {
-                  setExpenseAmount(Number(event.target.value));
-                }}
-              />
-            </div>
-            <div>
-              <label htmlFor="title">Enter the Title</label>
-              <input
-                type="text"
-                id="title"
-                name="title"
-                value={title}
-                onChange={(event) => {
-                  setTitle(event.target.value);
-                }}
-              />
-            </div>
-            <div>
-              <label htmlFor="note">Enter the Description</label>
-              <input
-                type="text"
-                id="note"
-                name="note"
-                value={note}
-                onChange={(event) => {
-                  setNote(event.target.value);
-                }}
-              />
-            </div>
-          </div>
-          <div>
-            <button type="submit" disabled={loading}>
-              ADD EXPENSE
-            </button>
-          </div>*/}
         </form>
       </div>
     </>
